@@ -106,21 +106,18 @@ function ChatInput() {
       );
     }
 
-    console.log(selectedFile);
-    const formData = new FormData();
-    formData.append("prompt", value.trim());
-    formData.append("conversationId", conversation?._id);
-    formData.append("agent", selectedAgent.toLowerCase());
-    if (selectedFile) {
-      formData.append("file", selectedFile);
-    }
-
+    const payload = {
+      prompt: value.trim(),
+      conversationId: conversation?._id,
+      agent: selectedAgent.toLowerCase(),
+    };
     dispatch(addMessage({ role: "user", content: value.trim() }));
     setValue("");
-    const data = await sendMessage(formData);
+
+    const data = await sendMessage(payload);
     dispatch(setIsLoading(false));
     setSelectedFile(null);
-    dispatch(setArtifacts(data.artifacts || []));
+    dispatch(setArtifacts(data?.artifacts || []));
     dispatch(
       addMessage({
         role: "assistant",
@@ -184,6 +181,7 @@ function ChatInput() {
             const Icon = agent.icon;
             return (
               <div
+                key={agent.id}
                 onClick={() => setSelectedAgent(agent.label)}
                 className={`
             flex-shrink-0

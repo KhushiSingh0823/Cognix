@@ -1,4 +1,4 @@
-import React from "react";
+import api from "../../utils/axios.js";
 
 async function sendMessage(payload) {
   try {
