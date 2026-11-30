@@ -14,6 +14,7 @@ export const getMemory = async (conversationId) => {
 };
 
 export const addMessage = async (conversationId, role, content) => {
+  if (!content) return;
   const key = `messages-${conversationId}`;
   const rawMessages = await redis.get(key);
   const messages = rawMessages ? JSON.parse(rawMessages) : [];

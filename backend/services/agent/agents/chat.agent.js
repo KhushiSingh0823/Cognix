@@ -9,9 +9,21 @@ import { getMemory } from "../config/memory.js";
 export const chatAgent = async (state) => {
   const llm = await getModel("chat");
 
+  const searchContext = state.searchResults
+    ? `
+  Web Search Result:
+  ${JSON.stringify(state.searchResults)}
+  
+  Answer the user using only the above search results.
+  `
+    : "";
+
   const history = await getMemory(state.conversationId);
   const systemPrompt = `
     You are CognixAI, an intelligent AI assistant.
+
+    ${searchContext}
+    
      If searchContext exists:
 
 - Use search results to answer.
@@ -37,7 +49,7 @@ export const chatAgent = async (state) => {
     `;
 
   const messages = [new SystemMessage(systemPrompt)];
-  history.forEach((msg) => {
+  history.filter((msg) => msg?.content).forEach((msg) => {
     if (msg.role == "user") {
       messages.push(new HumanMessage(msg.content));
     }
@@ -48,7 +60,7 @@ export const chatAgent = async (state) => {
 
   messages.push(new HumanMessage(state.prompt));
 
-//   console.log(messages);
+  //   console.log(messages);
 
   const response = await llm.invoke([
     {
